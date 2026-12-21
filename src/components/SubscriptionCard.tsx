@@ -18,6 +18,7 @@ const SubscriptionCard = ({
   startDate,
   status
 }: SubscriptionCardProps) => {
+    const fallback = "Not Provided";
   return (
     <Pressable
       onPress={onPress}
@@ -50,13 +51,13 @@ const SubscriptionCard = ({
             <View className="sub-row">
               <View className="sub-row-copy">
                 <Text className="sub-label">Payment:</Text>
-                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{paymentMethod?.trim()}</Text>
+                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{paymentMethod?.trim() || fallback}</Text>
               </View>
             </View>
             <View className="sub-row">
               <View className="sub-row-copy">
                 <Text className="sub-label">Category:</Text>
-                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{category?.trim() || plan?.trim()}</Text>
+                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{category?.trim() || plan?.trim() || fallback}</Text>
               </View>
             </View>
             <View className="sub-row">
@@ -68,13 +69,13 @@ const SubscriptionCard = ({
             <View className="sub-row">
               <View className="sub-row-copy">
                 <Text className="sub-label">Renewal Date:</Text>
-                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{renewalDate? formatSubscriptionDateTime(renewalDate) : ''}</Text>
+                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{renewalDate? formatSubscriptionDateTime(renewalDate) : fallback}</Text>
               </View>
             </View> 
             <View className="sub-row">
               <View className="sub-row-copy">
                 <Text className="sub-label">Status:</Text>
-                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{status ? formatStatusLabel(status) : ''}</Text>
+                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{status ? formatStatusLabel(status) : fallback}</Text>
               </View>
             </View> 
           </View>
