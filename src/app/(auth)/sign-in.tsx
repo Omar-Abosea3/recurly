@@ -1,6 +1,7 @@
 import AuthButton from "@/src/components/auth/AuthButton";
 import AuthField from "@/src/components/auth/AuthField";
 import AuthScreen from "@/src/components/auth/AuthScreen";
+import PressableTextToggle from "@/src/components/auth/PressableTextToggle";
 import {
   extractErrorMessage,
   getFieldError,
@@ -194,7 +195,15 @@ export default function SignIn() {
     return null;
   }
 
-  if (pendingSecondFactor || signIn.status === "needs_client_trust" || signIn.status === "needs_second_factor") {
+  const secondFactorStatus =
+    signIn.status === "needs_client_trust" || signIn.status === "needs_second_factor";
+  const hasEmailCodeFactor = Boolean(
+    signIn.supportedSecondFactors?.some((factor) => factor.strategy === "email_code"),
+  );
+  const showEmailCodeVerification = pendingSecondFactor || (secondFactorStatus && hasEmailCodeFactor);
+  const showUnsupportedSecondFactor = secondFactorStatus && !hasEmailCodeFactor && !pendingSecondFactor;
+
+  if (showEmailCodeVerification) {
     return (
       <AuthScreen
         title="Check your email"
@@ -235,6 +244,33 @@ export default function SignIn() {
 
           <AuthButton label="Verify and continue" onPress={onVerifyPress} loading={busy} disabled={busy || code.trim().length < 6} />
           <AuthButton label="Send a new code" onPress={sendSecondFactorCode} loading={false} disabled={busy} variant="secondary" />
+        </View>
+      </AuthScreen>
+    );
+  }
+
+  if (showUnsupportedSecondFactor) {
+    return (
+      <AuthScreen
+        title="Additional verification needed"
+        subtitle="This account requires a verification method that isn’t available in this app right now."
+        footer={
+          <View className="auth-link-row">
+            <Text className="auth-link-copy">Need to use a different account?</Text>
+            <Text className="auth-link" onPress={onStartOver} accessibilityRole="button">
+              Start over
+            </Text>
+          </View>
+        }
+      >
+        <View className="auth-form">
+          <View className="rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3">
+            <Text className="text-sm font-sans-medium text-destructive">
+              {globalError ||
+                "An unsupported verification method is required for this account. Please contact support or use a different sign-in method."}
+            </Text>
+          </View>
+          <AuthButton label="Start over" onPress={onStartOver} loading={busy} disabled={busy} />
         </View>
       </AuthScreen>
     );
@@ -312,23 +348,4 @@ export default function SignIn() {
   );
 }
 
-function PressableTextToggle({
-  shown,
-  onToggle,
-  label,
-}: {
-  shown: boolean;
-  onToggle: () => void;
-  label: string;
-}) {
-  return (
-    <Text
-      onPress={onToggle}
-      accessibilityRole="button"
-      accessibilityState={{ selected: shown }}
-      className="self-end -mt-1 text-sm font-sans-semibold text-accent"
-    >
-      {label}
-    </Text>
-  );
-}
+

@@ -21,6 +21,7 @@ export default function SignUp() {
   const router = useRouter();
 
   const [emailAddress, setEmailAddress] = useState("");
+  const [submittedEmailAddress, setSubmittedEmailAddress] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [code, setCode] = useState("");
@@ -90,9 +91,10 @@ export default function SignUp() {
     if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitting(true);
+    const normalizedEmail = normalizeEmail(emailAddress);
     try {
       const { error } = await signUp.password({
-        emailAddress: normalizeEmail(emailAddress),
+        emailAddress: normalizedEmail,
         password,
       });
 
@@ -107,6 +109,7 @@ export default function SignUp() {
         return;
       }
 
+      setSubmittedEmailAddress(normalizedEmail);
       setPendingVerification(true);
       setFormError(null);
     } catch (err) {
@@ -186,6 +189,7 @@ export default function SignUp() {
     } finally {
       navigatedRef.current = false;
       setPendingVerification(false);
+      setSubmittedEmailAddress("");
       setCode("");
       setPassword("");
       setConfirmPassword("");
@@ -209,7 +213,7 @@ export default function SignUp() {
     return (
       <AuthScreen
         title="Verify your email"
-        subtitle={`We sent a 6-digit code to ${normalizeEmail(emailAddress) || "your email"}. Enter it to finish creating your account.`}
+        subtitle={`We sent a 6-digit code to ${signUp.emailAddress || submittedEmailAddress || "your email"}. Enter it to finish creating your account.`}
         footer={
           <View className="auth-link-row">
             <Text className="auth-link-copy">Wrong email?</Text>

@@ -75,7 +75,7 @@ const SubscriptionCard = ({
             <View className="sub-row">
               <View className="sub-row-copy">
                 <Text className="sub-label">Status:</Text>
-                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{status ? formatStatusLabel(status) : fallback}</Text>
+                <Text className="sub-value" numberOfLines={1} ellipsizeMode="tail">{status?.trim() ? formatStatusLabel(status) : fallback}</Text>
               </View>
             </View> 
           </View>
