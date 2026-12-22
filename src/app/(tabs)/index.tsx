@@ -1,5 +1,4 @@
 import "@/global.css";
-import { Link } from "expo-router";
 import { FlatList, Image, Text, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import images from "@/constants/images";
@@ -7,7 +6,6 @@ import { styled } from "nativewind";
 import {
   HOME_BALANCE,
   HOME_SUBSCRIPTIONS,
-  HOME_USER,
   UPCOMING_SUBSCRIPTIONS,
 } from "@/constants/data";
 import { icons } from "@/constants/icons";
@@ -17,24 +15,34 @@ import ListHeading from "@/src/components/ListHeading";
 import UpcomingSubscriptionCard from "@/src/components/UpcomingSubscriptionCard";
 import SubscriptionCard from "@/src/components/SubscriptionCard";
 import { useState } from "react";
+import { useUser } from "@clerk/expo";
 const SafeAreaView = styled(RNSafeAreaView);
 export default function App() {
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<
     string | null
   >(null);
+  const { user } = useUser();
+  const displayName =
+    user?.firstName ||
+    user?.fullName ||
+    user?.primaryEmailAddress?.emailAddress?.split("@")[0] ||
+    "there";
+  const avatarSource = user?.imageUrl ? { uri: user.imageUrl } : images.avatar;
+
   return (
     <SafeAreaView className="flex-1 bg-background p-5">
-        
-        <FlatList
-          ListHeaderComponent={() => (
-            <>
-              <View className="home-header">
-                <View className="home-user">
-                  <Image source={images.avatar} className="home-avatar" />
-                  <Text className="home-user-name">{HOME_USER.name}</Text>
-                </View>
-                <Image source={icons.add} className="home-add-icon" />
+      <FlatList
+        ListHeaderComponent={() => (
+          <>
+            <View className="home-header">
+              <View className="home-user">
+                <Image source={avatarSource} className="home-avatar" />
+                <Text className="home-user-name" numberOfLines={1}>
+                  {displayName}
+                </Text>
               </View>
+              <Image source={icons.add} className="home-add-icon" />
+            </View>
               <View className="home-balance-card">
                 <Text className="home-balance-label">Balance</Text>
                 <View className="home-balance-row">
