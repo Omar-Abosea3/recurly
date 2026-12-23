@@ -1,5 +1,5 @@
 import { icons } from "@/constants/icons";
-import clsx from "clsx";
+import {clsx} from "clsx";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import {
@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { posthog } from "../lib/posthog";
 
 type Frequency = "Monthly" | "Yearly";
 
@@ -112,6 +113,13 @@ export default function CreateSubscriptionModal({
     };
 
     onCreate(subscription);
+    posthog?.capture('subscription_created' , {
+      subscription_name: trimmedName.trim(),
+      subscription_price: numericPrice,
+      subscription_frequency: frequency,
+      subscription_category: category,
+      
+    })
     resetForm();
     onClose();
   };
