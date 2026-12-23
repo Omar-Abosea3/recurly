@@ -13,6 +13,8 @@ import {
 import { useAuth, useSignIn } from "@clerk/expo";
 import { Link, type Href, useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
+import { posthog } from "@/src/lib/posthog";
+import { appLogger } from "@/src/lib/logger";
 import { Text, View } from "react-native";
 
 export default function SignIn() {
@@ -62,6 +64,13 @@ export default function SignIn() {
       setFormError(extractErrorMessage(error));
       return false;
     }
+
+    posthog?.capture("user_signed_in", {
+      second_factor_used: pendingSecondFactor,
+    });
+    appLogger.info("sign-in completed", {
+      second_factor_used: pendingSecondFactor,
+    });
 
     // Fallback in case the navigate callback is not invoked on native.
     await navigateAfterAuth();
