@@ -6,6 +6,7 @@ import { useFonts } from "expo-font";
 import { useEffect, useRef } from "react";
 import { PostHogProvider } from "posthog-react-native";
 import { posthog } from "../lib/posthog";
+import { subscriptionsStore } from "../lib/subscriptionsStore";
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
 
@@ -32,11 +33,15 @@ function RootNavigation() {
 
   // Identify once per signed-in user (login, signup or restored session) and
   // reset on sign out, so every later event and error carries the Clerk user id.
+  // Also clear account-local subscription data at account boundaries.
   useEffect(() => {
     if (!isLoaded) return;
 
     if (isSignedIn && user?.id) {
       if (identifiedUserId.current === user.id) return;
+      if (identifiedUserId.current && identifiedUserId.current !== user.id) {
+        subscriptionsStore.reset();
+      }
       identifiedUserId.current = user.id;
       const email =
         user.primaryEmailAddress?.emailAddress ||
@@ -50,6 +55,7 @@ function RootNavigation() {
       });
     } else if (!isSignedIn && identifiedUserId.current) {
       identifiedUserId.current = null;
+      subscriptionsStore.reset();
       posthog?.reset();
     }
   }, [isLoaded, isSignedIn, user]);

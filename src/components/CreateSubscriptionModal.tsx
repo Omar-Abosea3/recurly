@@ -64,13 +64,15 @@ export default function CreateSubscriptionModal({
   const [frequency, setFrequency] = useState<Frequency>(initialForm.frequency);
   const [category, setCategory] = useState(initialForm.category);
 
-  const parsedPrice = useMemo(() => {
+  const roundedPrice = useMemo(() => {
     const normalized = price.replace(",", ".").trim();
     if (!normalized) return NaN;
-    return Number(normalized);
+    const numericPrice = Number(normalized);
+    if (!Number.isFinite(numericPrice)) return NaN;
+    return Number(numericPrice.toFixed(2));
   }, [price]);
 
-  const isValid = name.trim().length > 0 && Number.isFinite(parsedPrice) && parsedPrice > 0;
+  const isValid = name.trim().length > 0 && roundedPrice > 0;
 
   const resetForm = () => {
     setName(initialForm.name);
@@ -86,10 +88,8 @@ export default function CreateSubscriptionModal({
 
   const handleSubmit = () => {
     const trimmedName = name.trim();
-    const normalizedPrice = price.replace(",", ".").trim();
-    const numericPrice = Number(normalizedPrice);
 
-    if (!trimmedName || !Number.isFinite(numericPrice) || numericPrice <= 0) {
+    if (!trimmedName || !Number.isFinite(roundedPrice) || roundedPrice <= 0) {
       return;
     }
 
@@ -100,7 +100,7 @@ export default function CreateSubscriptionModal({
     const subscription: Subscription & { frequency: Frequency } = {
       id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       name: trimmedName,
-      price: Number(numericPrice.toFixed(2)),
+      price: roundedPrice,
       currency: "USD",
       frequency,
       billing: frequency,
@@ -114,8 +114,8 @@ export default function CreateSubscriptionModal({
 
     onCreate(subscription);
     posthog?.capture('subscription_created' , {
-      subscription_name: trimmedName.trim(),
-      subscription_price: numericPrice,
+      subscription_name: trimmedName,
+      subscription_price: roundedPrice,
       subscription_frequency: frequency,
       subscription_category: category,
       

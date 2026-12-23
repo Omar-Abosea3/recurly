@@ -24,6 +24,10 @@ export const subscriptionsStore = {
     subscriptions = [subscription, ...subscriptions];
     emit();
   },
+  reset() {
+    subscriptions = [...HOME_SUBSCRIPTIONS];
+    emit();
+  },
 };
 
 export function useSubscriptions() {

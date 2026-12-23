@@ -92,12 +92,6 @@ export default function App() {
                 if (expandedSubscriptionId !== item.id) {
                   posthog?.capture("subscription_expanded", {
                     subscription_id: item.id,
-                    subscription_name: item.name,
-                    category: item.category ?? null,
-                    billing: item.billing,
-                    price: item.price,
-                    currency: item.currency ?? null,
-                    status: item.status ?? null,
                   });
                 }
                 setExpandedSubscriptionId((currentId) =>
