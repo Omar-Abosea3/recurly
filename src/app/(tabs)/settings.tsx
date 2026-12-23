@@ -6,6 +6,8 @@ import { colors } from "@/constants/theme";
 import { icons } from "@/constants/icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { posthog } from "@/src/lib/posthog";
+import { appLogger } from "@/src/lib/logger";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -28,6 +30,9 @@ const Settings = () => {
     if (signingOut) return;
     setSigningOut(true);
     try {
+      // Capture before sign-out so the event is still attributed to the user.
+      posthog?.capture("user_signed_out");
+      appLogger.info("sign-out requested");
       await signOut();
       router.replace("/(auth)/sign-in");
     } finally {
